@@ -1,0 +1,33 @@
+; PlatformIO Project Configuration File
+; Smart Bandage - AI-Powered Wound Infection Monitoring System
+;
+; Board: ESP32 DevKit V1
+; Framework: Arduino
+; Sensors: DS18B20 (Temperature), Moisture Sensor, 16x2 I2C LCD
+; Cloud: Firebase Firestore (direct - no ThingSpeak)
+
+[env:esp32dev]
+platform = espressif32
+board = esp32dev
+framework = arduino
+monitor_speed = 115200
+
+; Libraries
+lib_deps = 
+    ; DS18B20 Temperature Sensor
+    adafruit/DHT sensor library@^1.4.4
+    ; OneWire for DS18B20
+    paulstoffregen/OneWire@^2.3.7
+    ; DallasTemperature
+    milesburton/DallasTemperature@^3.11.0
+    ; I2C LCD
+    marcoschwartz/LiquidCrystal_I2C@^1.1.4
+    ; Firebase ESP Client
+    mobizt/Firebase_ESP_Client@^4.4.16
+
+build_flags = 
+    -DCORE_DEBUG_LEVEL=0
+    -Dboard_build.flash_mode=dio
+</｜｜DSML｜｜parameter>
+</｜｜DSML｜｜invoke>
+</｜｜DSML｜｜tool_calls>

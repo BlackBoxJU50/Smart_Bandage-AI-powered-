@@ -1,0 +1,261 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block title %}{{ patient.name }} - Patient Details{% endblock %}
+{% block heading %}{{ patient.name }}{% endblock %}
+{% block subtitle %}Patient ID: {{ patient.patient_id }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Patient Info -->
+    <div class="col-md-4 mb-4">
+        <div class="card stat-card h-100 p-4">
+            <h5 class="mb-4" style="color:#0f172a; font-weight:700"><i class="bi bi-person-badge text-primary me-2"></i> Patient Info</h5>
+            <div class="table-responsive">
+                <table class="table table-borderless align-middle mb-0">
+                    <tbody>
+                        <tr style="border-bottom: 1px solid #f1f5f9">
+                            <td class="text-muted py-2" style="font-size:0.9rem">Name</td>
+                            <td class="fw-semibold text-end py-2">{{ patient.name }}</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #f1f5f9">
+                            <td class="text-muted py-2" style="font-size:0.9rem">Age</td>
+                            <td class="fw-semibold text-end py-2">{{ patient.age }} yrs</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #f1f5f9">
+                            <td class="text-muted py-2" style="font-size:0.9rem">ID</td>
+                            <td class="fw-semibold text-end py-2"><code style="font-size:0.85rem">{{ patient.patient_id }}</code></td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #f1f5f9">
+                            <td class="text-muted py-2" style="font-size:0.9rem">Guardian</td>
+                            <td class="fw-semibold text-end py-2">{{ patient.guardian_name }}</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted py-2" style="font-size:0.9rem">Condition</td>
+                            <td class="fw-semibold text-end py-2 text-wrap" style="max-width: 150px">{{ patient.condition }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="mt-4 pt-2">
+                <a href="{% url 'export_report' patient.patient_id %}" class="btn btn-outline-primary w-100 py-2.5" style="border-radius:10px; font-weight:600">
+                    <i class="bi bi-download me-2"></i> Export Medical Report
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Current Reading -->
+    <div class="col-md-8 mb-4">
+        <div class="card stat-card h-100 p-4">
+            <h5 class="mb-4" style="color:#0f172a; font-weight:700"><i class="bi bi-activity text-primary me-2"></i> Real-time Vital Reading</h5>
+            {% if latest %}
+            <div class="row g-3 text-center mb-4">
+                <div class="col-sm-3 col-6">
+                    <div class="p-3 bg-light rounded-4">
+                        <div class="value-label">Temperature</div>
+                        <div class="value-display text-danger mt-1">{{ latest.temperature }}<span style="font-size:1.25rem; font-weight:600">°C</span></div>
+                    </div>
+                </div>
+                <div class="col-sm-3 col-6">
+                    <div class="p-3 bg-light rounded-4">
+                        <div class="value-label">Moisture</div>
+                        <div class="value-display text-primary mt-1">{{ latest.moisture }}<span style="font-size:1.25rem; font-weight:600">%</span></div>
+                    </div>
+                </div>
+                <div class="col-sm-3 col-6">
+                    <div class="p-3 bg-light rounded-4">
+                        <div class="value-label">pH Value</div>
+                        <div class="value-display text-success mt-1">{{ latest.ph }}</div>
+                    </div>
+                </div>
+                <div class="col-sm-3 col-6">
+                    <div class="p-3 bg-light rounded-4">
+                        <div class="value-label">Infection Prob.</div>
+                        <div class="value-display text-warning mt-1">{{ latest.probability|floatformat:2 }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center p-3 rounded-4 {% if latest.prediction == 1 %}bg-danger-subtle text-danger-emphasis{% else %}bg-success-subtle text-success-emphasis{% endif %}">
+                {% if latest.prediction == 1 %}
+                <h6 class="mb-0 fw-bold">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i> INFECTION ALERT: Positive Prediction Detected
+                </h6>
+                {% else %}
+                <h6 class="mb-0 fw-bold">
+                    <i class="bi bi-check-circle-fill me-2"></i> WOUND STATUS NORMAL: Negative Prediction
+                </h6>
+                {% endif %}
+            </div>
+            {% else %}
+            <div class="text-center py-5 text-muted">
+                <i class="bi bi-hourglass-split fs-1 text-primary opacity-50 mb-3"></i>
+                <h5>No Sensor Readings</h5>
+                <p class="mb-0">Waiting for live data transmission from the ESP32 bandage system...</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Sensor Data Chart -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card stat-card p-4">
+            <h5 class="mb-4" style="color:#0f172a; font-weight:700"><i class="bi bi-graph-up text-primary me-2"></i> Clinical Sensor History (3-Axis)</h5>
+            <div style="position: relative; width: 100%; height: 320px;">
+                <canvas id="sensorChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Doctor Comment & History -->
+<div class="row">
+    <!-- Comment Form -->
+    <div class="col-md-6 mb-4">
+        <div class="card stat-card p-4 h-100">
+            <h5 class="mb-4" style="color:#0f172a; font-weight:700"><i class="bi bi-chat-dots text-primary me-2"></i> Add Medical Assessment</h5>
+            <form method="POST" action="{% url 'add_comment' patient.patient_id %}">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label" style="font-weight:600; font-size:0.875rem">Clinical Remarks</label>
+                    <textarea name="comment" class="form-control py-2.5 px-3" rows="4" style="border-radius:10px"
+                              placeholder="Enter observation notes, clinical status, recommendations..." required></textarea>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label" style="font-weight:600; font-size:0.875rem">Prescription / Medication</label>
+                    <input type="text" name="medicine" class="form-control py-2.5 px-3" style="border-radius:10px"
+                           placeholder="e.g. apply Bacitracin ointment 3x daily">
+                </div>
+                <button type="submit" class="btn btn-primary w-100 py-2.5" style="border-radius:10px; font-weight:600">
+                    <i class="bi bi-send-fill me-2"></i> Submit Medical Record
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Comment History -->
+    <div class="col-md-6 mb-4">
+        <div class="card stat-card p-4 h-100">
+            <h5 class="mb-4" style="color:#0f172a; font-weight:700"><i class="bi bi-chat-square-text text-primary me-2"></i> Clinical Log History</h5>
+            <div style="max-height: 380px; overflow-y: auto; padding-right: 4px;">
+                {% if doctor_comments %}
+                    {% for comment in doctor_comments %}
+                    <div class="comment-card">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="fw-bold" style="color:#0f172a; font-size:0.95rem">Dr. {{ comment.doctor_name }}</span>
+                            <small class="text-muted" style="font-size:0.75rem">{{ comment.timestamp }}</small>
+                        </div>
+                        <p class="mb-2 text-secondary" style="font-size:0.9rem; line-height: 1.5">{{ comment.comment }}</p>
+                        {% if comment.medicine %}
+                        <div class="p-2 rounded-3 bg-white border border-light d-flex align-items-center gap-2">
+                            <i class="bi bi-capsule text-primary"></i>
+                            <small class="fw-semibold text-primary" style="font-size:0.8rem">Rx: {{ comment.medicine }}</small>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center py-5 text-muted">
+                        <i class="bi bi-chat-square-quote fs-2 opacity-50 mb-2"></i>
+                        <p class="mb-0">No doctor notes registered yet for this patient.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Sensor History Chart using Chart.js
+const sensorData = {{ sensor_data_json|safe }};
+if (sensorData && sensorData.length > 0) {
+    const labels = sensorData.slice().reverse().map(d => {
+        if (!d.timestamp) return '';
+        // Format ISO timestamp to hh:mm:ss for better chart readability
+        try {
+            return d.timestamp.split('T')[1].substring(0, 8);
+        } catch(e) {
+            return d.timestamp;
+        }
+    });
+    
+    const temps = sensorData.slice().reverse().map(d => d.temperature || 0);
+    const moistures = sensorData.slice().reverse().map(d => d.moisture || 0);
+    const probs = sensorData.slice().reverse().map(d => (d.probability || 0) * 100);
+    
+    new Chart(document.getElementById('sensorChart'), {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [
+                {
+                    label: 'Temperature (°C)',
+                    data: temps,
+                    borderColor: '#ef4444',
+                    backgroundColor: 'rgba(239, 68, 68, 0.05)',
+                    tension: 0.3,
+                    borderWidth: 2.5,
+                    yAxisID: 'y',
+                    pointRadius: 3
+                },
+                {
+                    label: 'Moisture (%)',
+                    data: moistures,
+                    borderColor: '#3b82f6',
+                    backgroundColor: 'rgba(59, 130, 246, 0.05)',
+                    tension: 0.3,
+                    borderWidth: 2.5,
+                    yAxisID: 'y',
+                    pointRadius: 3
+                },
+                {
+                    label: 'Infection Probability (%)',
+                    data: probs,
+                    borderColor: '#f59e0b',
+                    backgroundColor: 'rgba(245, 158, 11, 0.05)',
+                    tension: 0.3,
+                    borderWidth: 2.5,
+                    borderDash: [5, 5],
+                    yAxisID: 'y1',
+                    pointRadius: 3
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: { 
+                legend: { 
+                    position: 'top',
+                    labels: {
+                        font: { family: 'Plus Jakarta Sans', weight: '600', size: 11 }
+                    }
+                } 
+            },
+            scales: {
+                y: { 
+                    beginAtZero: true, 
+                    position: 'left', 
+                    title: { display: true, text: 'Vitals (Temp / Moist)', font: { family: 'Plus Jakarta Sans', weight: '600' } },
+                    grid: { color: '#f1f5f9' }
+                },
+                y1: { 
+                    beginAtZero: true, 
+                    max: 100, 
+                    position: 'right', 
+                    title: { display: true, text: 'Probability (%)', font: { family: 'Plus Jakarta Sans', weight: '600' } },
+                    grid: { drawOnChartArea: false } 
+                }
+            }
+        }
+    });
+}
+</script>
+{% endblock %}

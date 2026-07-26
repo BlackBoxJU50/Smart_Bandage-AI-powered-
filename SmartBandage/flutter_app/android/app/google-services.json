@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "130255491444",
+    "project_id": "jucsesports-33de7",
+    "storage_bucket": "jucsesports-33de7.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:130255491444:android:2df0abeed6cefa16aedc21",
+        "android_client_info": {
+          "package_name": "com.example.smart_bandage"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC2vD5mDTvtNN_Gittj3Wn_7krPlymW9FY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

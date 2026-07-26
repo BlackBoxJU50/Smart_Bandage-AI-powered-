@@ -1,0 +1,136 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - Smart Bandage{% endblock %}
+{% block heading %}Doctor Dashboard{% endblock %}
+{% block subtitle %}Monitor all patients under your care{% endblock %}
+
+{% block content %}
+<!-- Stats Cards -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card stat-card p-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="value-label">Total Patients</div>
+                    <div class="value-display">{{ total_patients }}</div>
+                </div>
+                <i class="bi bi-people fs-1 text-primary opacity-25"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card stat-card p-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="value-label">Healthy</div>
+                    <div class="value-display" style="color:#2e7d32">{{ healthy_count }}</div>
+                </div>
+                <i class="bi bi-check-circle fs-1 text-success opacity-25"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card stat-card p-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="value-label">Warning</div>
+                    <div class="value-display" style="color:#e65100">{{ warning_count }}</div>
+                </div>
+                <i class="bi bi-exclamation-circle fs-1 text-warning opacity-25"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card stat-card p-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="value-label">Critical</div>
+                    <div class="value-display" style="color:#c62828">{{ critical_count }}</div>
+                </div>
+                <i class="bi bi-exclamation-triangle fs-1 text-danger opacity-25"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Search and Filter -->
+<div class="row mb-4">
+    <div class="col-md-8">
+        <form method="GET" action="{% url 'dashboard' %}" class="d-flex">
+            <input type="text" name="search" class="form-control search-box me-2" 
+                   placeholder="Search by patient name or ID..." value="{{ search_query }}">
+            <button type="submit" class="btn btn-primary px-4" style="border-radius:25px">
+                <i class="bi bi-search"></i>
+            </button>
+        </form>
+    </div>
+    <div class="col-md-4">
+        <div class="btn-group w-100" role="group">
+            <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary {% if not status_filter %}active{% endif %}">All</a>
+            <a href="{% url 'dashboard' %}?status=healthy" class="btn btn-outline-success {% if status_filter == 'healthy' %}active{% endif %}">Healthy</a>
+            <a href="{% url 'dashboard' %}?status=warning" class="btn btn-outline-warning {% if status_filter == 'warning' %}active{% endif %}">Warning</a>
+            <a href="{% url 'dashboard' %}?status=critical" class="btn btn-outline-danger {% if status_filter == 'critical' %}active{% endif %}">Critical</a>
+        </div>
+    </div>
+</div>
+
+<!-- Patient List -->
+<div class="row">
+    {% if patients %}
+        {% for patient in patients %}
+        <div class="col-md-6 mb-3">
+            <div class="card patient-card p-3">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <a href="{% url 'patient_detail' patient.patient_id %}" class="text-decoration-none">
+                            <h5 class="mb-1" style="color:#1a237e">{{ patient.name }}</h5>
+                        </a>
+                        <small class="text-muted">
+                            <i class="bi bi-fingerprint"></i> {{ patient.patient_id }}
+                            <span class="ms-2"><i class="bi bi-person"></i> {{ patient.guardian_name }}</span>
+                        </small>
+                    </div>
+                    <span class="status-badge status-{{ patient.status_color }}">
+                        {{ patient.status }}
+                    </span>
+                </div>
+                <hr>
+                <div class="row text-center">
+                    <div class="col-3">
+                        <small class="value-label">Temperature</small>
+                        <div class="fw-bold">{{ patient.temperature }}°C</div>
+                    </div>
+                    <div class="col-3">
+                        <small class="value-label">Moisture</small>
+                        <div class="fw-bold">{{ patient.moisture }}%</div>
+                    </div>
+                    <div class="col-3">
+                        <small class="value-label">pH</small>
+                        <div class="fw-bold">{{ patient.ph }}</div>
+                    </div>
+                    <div class="col-3">
+                        <small class="value-label">Probability</small>
+                        <div class="fw-bold">{{ patient.probability }}</div>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                    <small class="text-muted">
+                        <i class="bi bi-clock"></i> {{ patient.last_updated }}
+                    </small>
+                    <a href="{% url 'patient_detail' patient.patient_id %}" class="btn btn-sm btn-outline-primary">
+                        View Details <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="col-12 text-center py-5">
+            <i class="bi bi-inbox fs-1 text-muted"></i>
+            <h5 class="mt-3 text-muted">No patients found</h5>
+            <p>Try adjusting your search or filter criteria.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

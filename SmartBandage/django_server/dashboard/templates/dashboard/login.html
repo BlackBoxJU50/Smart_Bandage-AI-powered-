@@ -1,0 +1,103 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Bandage - Doctor Login</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #1a237e 0%, #283593 50%, #3949ab 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        .login-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 420px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        .login-card h2 {
+            color: #1a237e;
+            font-weight: 700;
+        }
+        .login-card .subtitle {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        .form-control {
+            border-radius: 12px;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+        }
+        .form-control:focus {
+            border-color: #1a237e;
+            box-shadow: none;
+        }
+        .btn-login {
+            background: #1a237e;
+            color: white;
+            border-radius: 12px;
+            padding: 12px;
+            font-weight: 600;
+            width: 100%;
+            border: none;
+        }
+        .btn-login:hover {
+            background: #283593;
+            color: white;
+        }
+        .error-msg {
+            background: #ffebee;
+            color: #c62828;
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+        }
+        .brand-icon {
+            font-size: 3rem;
+            color: #1a237e;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-card text-center">
+        <div class="mb-3">
+            <span class="brand-icon">🏥</span>
+            <h2 class="mb-1">Smart Bandage</h2>
+            <p class="subtitle">Doctor Portal - Wound Monitoring System</p>
+        </div>
+
+        {% if error %}
+        <div class="error-msg mb-3">
+            <i class="bi bi-exclamation-circle"></i> {{ error }}
+        </div>
+        {% endif %}
+
+        <form method="POST" action="{% url 'login' %}">
+            {% csrf_token %}
+            <div class="mb-3 text-start">
+                <label class="form-label fw600">Email</label>
+                <input type="email" name="email" class="form-control" placeholder="doctor@hospital.com" required>
+            </div>
+            <div class="mb-3 text-start">
+                <label class="form-label fw600">Password</label>
+                <input type="password" name="password" class="form-control" placeholder="Enter password" required>
+            </div>
+            <button type="submit" class="btn-login mt-2">
+                <i class="bi bi-shield-lock"></i> Sign In
+            </button>
+        </form>
+
+        <div class="mt-4 text-muted small">
+            <p class="mb-0">Smart Bandage v1.0 | AI-Powered Wound Monitoring</p>
+            <p>Secure login for authorized medical personnel only</p>
+        </div>
+</body>
+</html>
